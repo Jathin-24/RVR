@@ -23,6 +23,10 @@ class EmbeddingService:
             Embedding vector
         """
         try:
+            if not settings.GEMINI_API_KEY:
+                print("Warning: GEMINI_API_KEY not set. Using dummy embedding.")
+                return [0.0] * 768
+
             result = genai.embed_content(
                 model=self.model_name,
                 content=text,
@@ -31,7 +35,8 @@ class EmbeddingService:
             return result['embedding']
         except Exception as e:
             print(f"Error generating embedding: {e}")
-            raise
+            print("Falling back to dummy embedding due to error.")
+            return [0.0] * 768
     
     def generate_embeddings_batch(self, texts: List[str], delay: float = 0.1) -> List[List[float]]:
         """
@@ -70,6 +75,9 @@ class EmbeddingService:
             Query embedding vector
         """
         try:
+            if not settings.GEMINI_API_KEY:
+                return [0.0] * 768
+
             result = genai.embed_content(
                 model=self.model_name,
                 content=query,
@@ -78,4 +86,5 @@ class EmbeddingService:
             return result['embedding']
         except Exception as e:
             print(f"Error generating query embedding: {e}")
-            raise
+            print("Falling back to dummy embedding.")
+            return [0.0] * 768

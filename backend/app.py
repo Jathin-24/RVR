@@ -5,30 +5,10 @@ from routes import auth_router, documents_router, chat_router
 from config import settings
 import os
 
-# Create FastAPI app
-app = FastAPI(
-    title="RVR & JC College RAG Chatbot API",
-    description="AI-powered document retrieval and question answering system",
-    version="1.0.0"
-)
+from contextlib import asynccontextmanager
 
-# Configure CORS
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],  # React dev servers
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# Register routers
-app.include_router(auth_router)
-app.include_router(documents_router)
-app.include_router(chat_router)
-
-
-@app.on_event("startup")
-async def startup_event():
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     """Initialize database and create necessary directories on startup"""
     # Initialize database
     init_db()
@@ -44,6 +24,29 @@ async def startup_event():
     print("✅ Vector database directory created")
     print(f"🚀 Server starting on http://localhost:8000")
     print(f"📚 API docs available at http://localhost:8000/docs")
+    yield
+
+# Create FastAPI app
+app = FastAPI(
+    title="RVR & JC College RAG Chatbot API",
+    description="AI-powered document retrieval and question answering system",
+    version="1.0.0",
+    lifespan=lifespan
+)
+
+# Configure CORS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://localhost:3000"],  # React dev servers
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Register routers
+# app.include_router(auth_router)
+app.include_router(documents_router)
+app.include_router(chat_router)
 
 
 @app.get("/")

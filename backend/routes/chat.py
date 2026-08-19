@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from typing import List, Dict, Any
-from models import User
-from auth import get_current_user
+# from models import User
+# from auth import get_current_user
 from services import QueryService
 
 router = APIRouter(prefix="/api/chat", tags=["Chat"])
@@ -30,10 +30,9 @@ class QueryResponse(BaseModel):
 
 @router.post("/query", response_model=QueryResponse)
 async def process_query(
-    request: QueryRequest,
-    current_user: User = Depends(get_current_user)
+    request: QueryRequest
 ):
-    """Process a query and generate an answer (all authenticated users)"""
+    """Process a query and generate an answer (No authentication required)"""
     if not request.query or not request.query.strip():
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

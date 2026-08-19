@@ -42,5 +42,8 @@ class Settings(BaseSettings):
     # Retrieval Settings
     TOP_K_RESULTS: int = 5
 
+    # Telemetry
+    ANONYMIZED_TELEMETRY: bool = False
+
 
 settings = Settings()

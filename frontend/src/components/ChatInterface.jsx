@@ -56,7 +56,7 @@ const ChatInterface = () => {
     };
 
     return (
-        <div className="flex-1 flex flex-col bg-gray-50">
+        <div className="flex-1 flex flex-col bg-gray-50 min-h-0">
             {/* Messages area */}
             <div className="flex-1 overflow-y-auto p-6">
                 {messages.length === 0 ? (

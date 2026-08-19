@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Upload, FileText, Trash2, AlertCircle } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+// import { useAuth } from '../context/AuthContext';
 import { documentsAPI } from '../services/api';
 
-const DocumentSidebar = ({ documents, onDocumentsChange }) => {
+const DocumentSidebar = ({ documents, onDocumentsChange, readOnly = false }) => {
     const [uploading, setUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
     const [error, setError] = useState('');
-    const { isAdmin } = useAuth();
+    // const { isAdmin } = useAuth();
+    const isAdmin = () => !readOnly;
 
     const handleFileUpload = async (e) => {
         const file = e.target.files[0];

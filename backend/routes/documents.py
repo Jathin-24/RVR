@@ -6,8 +6,8 @@ import os
 import json
 import shutil
 from datetime import datetime
-from models import get_db, User, Document
-from auth import get_current_user, require_admin
+from models import get_db, Document
+# from auth import get_current_user, require_admin
 from services import DocumentProcessor, EmbeddingService, VectorStore
 from config import settings
 
@@ -40,10 +40,11 @@ class DocumentResponse(BaseModel):
 @router.post("/upload", response_model=DocumentResponse, status_code=status.HTTP_201_CREATED)
 async def upload_document(
     file: UploadFile = File(...),
-    current_user: User = Depends(require_admin),
     db: Session = Depends(get_db)
 ):
-    """Upload and process a document (admin/super_admin only)"""
+    """Upload and process a document (No authentication required)"""
+    # Use None for user_id since authentication Is removed
+    default_user_id = None
     # Validate file type
     file_extension = file.filename.split('.')[-1].lower()
     if file_extension not in settings.ALLOWED_EXTENSIONS:
@@ -94,7 +95,7 @@ async def upload_document(
         
         # Create document record
         new_document = Document(
-            user_id=current_user.id,
+            user_id=default_user_id,
             filename=filename,
             original_name=file.filename,
             file_type=file_extension,
@@ -140,10 +141,12 @@ async def upload_document(
             "file_size": new_document.file_size,
             "chunk_count": new_document.chunk_count,
             "uploaded_at": new_document.uploaded_at.isoformat(),
-            "uploader_name": current_user.name,
-            "uploader_email": current_user.email
+            "uploader_name": "System Admin",
+            "uploader_email": "admin@rvrjc.edu.in"
         }
         
+    except Exception as e:
+        # Clean up on error
     except Exception as e:
         # Clean up on error
         if os.path.exists(file_path):
@@ -157,10 +160,9 @@ async def upload_document(
 
 @router.get("", response_model=List[DocumentResponse])
 async def list_documents(
-    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    """List all documents (accessible to all authenticated users)"""
+    """List all documents (No authentication required)"""
     documents = db.query(Document).all()
     
     result = []
@@ -173,8 +175,8 @@ async def list_documents(
             "file_size": doc.file_size,
             "chunk_count": doc.chunk_count,
             "uploaded_at": doc.uploaded_at.isoformat(),
-            "uploader_name": doc.uploader.name,
-            "uploader_email": doc.uploader.email
+            "uploader_name": doc.uploader.name if doc.uploader else "System Admin",
+            "uploader_email": doc.uploader.email if doc.uploader else "admin@rvrjc.edu.in"
         })
     
     return result
@@ -183,10 +185,9 @@ async def list_documents(
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_document(
     document_id: int,
-    current_user: User = Depends(require_admin),
     db: Session = Depends(get_db)
 ):
-    """Delete a document (admin/super_admin only)"""
+    """Delete a document (No authentication required)"""
     # Find document
     document = db.query(Document).filter(Document.id == document_id).first()
     if not document:
