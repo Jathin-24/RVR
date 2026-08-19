@@ -44,7 +44,7 @@ app.add_middleware(
 )
 
 # Register routers
-# app.include_router(auth_router)
+app.include_router(auth_router)
 app.include_router(documents_router)
 app.include_router(chat_router)
 

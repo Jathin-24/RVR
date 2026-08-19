@@ -45,5 +45,14 @@ class Settings(BaseSettings):
     # Telemetry
     ANONYMIZED_TELEMETRY: bool = False
 
+    @field_validator("ALLOWED_EXTENSIONS", mode="before")
+    @classmethod
+    def parse_allowed_extensions(cls, v: Union[str, List[str]]) -> List[str]:
+        if isinstance(v, str):
+            # Remove brackets and quotes if present
+            v = v.strip("[]").replace("'", "").replace('"', "")
+            return [ext.strip() for ext in v.split(",") if ext.strip()]
+        return v
+
 
 settings = Settings()

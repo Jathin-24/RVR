@@ -10,10 +10,9 @@ class VectorStore:
     
     def __init__(self):
         """Initialize ChromaDB client and collection"""
-        self.client = chromadb.Client(ChromaSettings(
-            persist_directory=settings.CHROMA_PERSIST_DIRECTORY,
-            anonymized_telemetry=False
-        ))
+        self.client = chromadb.PersistentClient(
+            path=settings.CHROMA_PERSIST_DIRECTORY
+        )
         
         # Get or create collection
         self.collection = self.client.get_or_create_collection(

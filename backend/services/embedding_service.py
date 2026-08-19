@@ -1,16 +1,15 @@
-import google.generativeai as genai
+from sentence_transformers import SentenceTransformer
 from typing import List
-from config import settings
 import time
 
-
 class EmbeddingService:
-    """Service for generating embeddings using Google Gemini API"""
+    """Service for generating embeddings using Sentence Transformers (local)"""
     
     def __init__(self):
         """Initialize the embedding service"""
-        genai.configure(api_key=settings.GEMINI_API_KEY)
-        self.model_name = "models/embedding-001"
+        print("Loading embedding model (all-mpnet-base-v2)...")
+        self.model = SentenceTransformer('all-mpnet-base-v2')
+        print("Embedding model loaded.")
     
     def generate_embedding(self, text: str) -> List[float]:
         """
@@ -23,46 +22,31 @@ class EmbeddingService:
             Embedding vector
         """
         try:
-            if not settings.GEMINI_API_KEY:
-                print("Warning: GEMINI_API_KEY not set. Using dummy embedding.")
-                return [0.0] * 768
-
-            result = genai.embed_content(
-                model=self.model_name,
-                content=text,
-                task_type="retrieval_document"
-            )
-            return result['embedding']
+            embedding = self.model.encode(text)
+            return embedding.tolist()
         except Exception as e:
             print(f"Error generating embedding: {e}")
-            print("Falling back to dummy embedding due to error.")
+            # Fallback (should shouldn't happen with local model unless OOM)
             return [0.0] * 768
     
-    def generate_embeddings_batch(self, texts: List[str], delay: float = 0.1) -> List[List[float]]:
+    def generate_embeddings_batch(self, texts: List[str], delay: float = 0.0) -> List[List[float]]:
         """
         Generate embeddings for multiple texts
         
         Args:
             texts: List of texts to embed
-            delay: Delay between API calls to avoid rate limiting
+            delay: Not used for local model
         
         Returns:
             List of embedding vectors
         """
-        embeddings = []
-        for i, text in enumerate(texts):
-            try:
-                embedding = self.generate_embedding(text)
-                embeddings.append(embedding)
-                
-                # Add delay to avoid rate limiting (except for last item)
-                if i < len(texts) - 1:
-                    time.sleep(delay)
-            except Exception as e:
-                print(f"Error generating embedding for chunk {i}: {e}")
-                raise
-        
-        return embeddings
+        try:
+            # sentence-transformers handles batching efficiently
+            embeddings = self.model.encode(texts)
+            return embeddings.tolist()
+        except Exception as e:
+            print(f"Error generating embeddings batch: {e}")
+            raise
     
     def generate_query_embedding(self, query: str) -> List[float]:
         """
@@ -74,17 +58,4 @@ class EmbeddingService:
         Returns:
             Query embedding vector
         """
-        try:
-            if not settings.GEMINI_API_KEY:
-                return [0.0] * 768
-
-            result = genai.embed_content(
-                model=self.model_name,
-                content=query,
-                task_type="retrieval_query"
-            )
-            return result['embedding']
-        except Exception as e:
-            print(f"Error generating query embedding: {e}")
-            print("Falling back to dummy embedding.")
-            return [0.0] * 768
+        return self.generate_embedding(query)

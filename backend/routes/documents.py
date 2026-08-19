@@ -147,8 +147,6 @@ async def upload_document(
         
     except Exception as e:
         # Clean up on error
-    except Exception as e:
-        # Clean up on error
         if os.path.exists(file_path):
             os.remove(file_path)
         db.rollback()

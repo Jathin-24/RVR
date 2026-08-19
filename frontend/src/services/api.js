@@ -11,7 +11,28 @@ const api = axios.create({
 });
 
 // Auth API (Removed)
-export const authAPI = {};
+// Request interceptor for API calls
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers['Authorization'] = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Auth API
+export const authAPI = {
+    login: (credentials) => api.post('/api/auth/login', credentials),
+    register: (userData) => api.post('/api/auth/register', userData),
+    getCurrentUser: () => api.get('/api/auth/me'),
+    getUsers: () => api.get('/api/auth/users'),
+    updateUserRole: (userId, role) => api.put(`/api/auth/users/${userId}/role`, { role }),
+};
 
 // Documents API
 export const documentsAPI = {
